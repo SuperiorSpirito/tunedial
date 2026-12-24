@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "tunedial": {
+      "url": "https://tunedial-production.up.railway.app/mcp/",
+      "headers": {"X-API-Key": "td_YOUR_KEY"}
+    }
+  }
+}
