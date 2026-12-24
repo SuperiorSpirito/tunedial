@@ -76,7 +76,7 @@ More: https://tunedial.gitlab.io/blog/tune-values-as-data-arrives
 
 ## Price
 
-100 decisions free within 30 days (no signup), then $29 a month for up to 100,000 decisions.
+2,000 decisions free within 30 days (no signup), then $29 a month on RapidAPI for up to 100,000 decisions. Send your trial key once as ?trial_key= on a RapidAPI call and everything it learned moves to the subscription.
 
 ## License
 
