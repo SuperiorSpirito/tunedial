@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "tunedial": {
+      "command": "npx",
+      "args": ["mcp-remote", "https://tunedial-production.up.railway.app/mcp/",
+               "--header", "X-API-Key: td_YOUR_KEY"]
+    }
+  }
+}
