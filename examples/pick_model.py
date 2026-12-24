@@ -1,19 +1,24 @@
-"""Pick the cheapest model that still does the job, per kind of request."""
+"""Pick the cheapest AI model that still does the job, per kind of request.
+
+The result is money: what a good answer is worth to you minus what the call cost, so tunedial weighs quality
+against price. (For quality alone, use {"type": "yes_no"} and report "yes" or "no".)
+"""
 import sys
 sys.path.insert(0, "../clients/python")
 from tunedial_client import Tunedial
 
-MODELS = ["small-model", "medium-model", "large-model"]
-COST = {"small-model": 0.1, "medium-model": 0.3, "large-model": 1.0}   # relative cost per call
+td = Tunedial()   # free trial key; save td.api_key and pass it next time
+GOOD_ANSWER_WORTH = 0.05                                               # dollars
+COST = {"small-model": 0.0004, "medium-model": 0.002, "large-model": 0.01}   # dollars per call
+MODEL = dict(goal="ai_model", choose={"model": {"type": "category", "options": list(COST)}},
+             result={"type": "money"}, wait_hours=0)
 
-td = Tunedial()
-dial = td.dial("answer_model", options=MODELS, context_size=1)
 
-
-def choose(question: str):
+def choose(request_id, question: str):
     long_question = 1.0 if len(question) > 500 else 0.0
-    return td.value(dial, [long_question], default="large-model")
+    return td.ask("answer model", id=request_id, situation=[long_question], default={"model": "large-model"},
+                  **MODEL)["model"]
 
 
-def graded(decision_id, model, passed: bool):
-    td.report(decision_id, (1.0 if passed else 0.0) - 0.3 * COST[model])
+def graded(request_id, model, accepted: bool):
+    td.report("answer model", request_id, (GOOD_ANSWER_WORTH if accepted else 0.0) - COST[model])
