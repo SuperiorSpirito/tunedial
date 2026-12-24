@@ -1,14 +1,16 @@
-"""Minimal tunedial client: ask for a value, use it, report how it went.
+"""Minimal tunedial client: ask what to use, use it, report what happened.
 
     from tunedial_client import Tunedial
     td = Tunedial()                     # creates a free trial key; or Tunedial(api_key="td_...")
-    dial = td.dial("timeout_s", 0.5, 60)
-    decision_id, timeout = td.value(dial, default=10)
-    ...
-    td.report(decision_id, reward)      # higher is better, any time later
+    DISCOUNT = dict(goal="discount", choose={"discount_pct": {"type": "number", "min": 0, "max": 40}},
+                    result={"type": "money"}, cost=18.00)     # cost: what one sale costs you
+    choice = td.ask("checkout discount", id="order_1042", default={"discount_pct": 10}, **DISCOUNT)
+    ...                                 # show choice["discount_pct"]
+    td.report("checkout discount", "order_1042", 29.00)   # what the customer paid; 0 if nothing was sold
 
-If tunedial cannot be reached, value() returns your default and report() does nothing, so your code never waits.
-Docs: https://tunedial-production.up.railway.app/
+Your own id (an order or cart number, never an email or a name) links the two calls, so you keep nothing of ours.
+If tunedial cannot be reached, ask() returns your default and report() does nothing, so your code never waits.
+Docs: https://tunedial.gitlab.io/
 """
 import requests
 
@@ -23,34 +25,44 @@ class Tunedial:
         self.api_key = api_key
         self.h = {"X-API-Key": api_key}
 
-    def dial(self, name, min_value=None, max_value=None, context_size=0, options=None, log_scale=False):
-        """Declare a decision once. Same name returns the same dial. Returns its dial_id."""
-        body = {"name": name, "context_size": context_size}
-        if options is not None:
-            body["options"] = list(options)
-        else:
-            body.update(min_value=min_value, max_value=max_value, log_scale=log_scale)
-        r = requests.post(f"{self.base}/v1/dials", headers=self.h, json=body, timeout=10)
-        r.raise_for_status()
-        return r.json()["dial_id"]
-
-    def value(self, dial_id, context=(), default=None):
-        """Value (or option) to use now, and a decision_id. Falls back to (None, default) on any failure."""
+    def ask(self, name, id=None, situation=(), default=None, goal=None, choose=None, result=None, wait_hours=None,
+            cost=None):
+        """What to use now: a dict with one entry per name in choose. Pass the setup (choose, result, goal) every
+        time or only the first time: the first call creates the decision. Returns default on any failure."""
+        body = {"name": name, "situation": list(situation)}
+        if id is not None:
+            body["id"] = str(id)
+        if isinstance(result, str):
+            result = {"type": result}
+        for k, v in (("goal", goal), ("choose", choose), ("result", result), ("wait_hours", wait_hours),
+                     ("cost", cost)):
+            if v is not None:
+                body[k] = v
         try:
-            r = requests.post(f"{self.base}/v1/decide", headers=self.h,
-                              json={"dial_id": dial_id, "context": list(context)}, timeout=self.timeout)
+            r = requests.post(f"{self.base}/v1/decide", headers=self.h, json=body, timeout=self.timeout)
             r.raise_for_status()
             d = r.json()
-            return d["decision_id"], d.get("value", d.get("values", d.get("option")))
+            self.last_decision_id = d["decision_id"]
+            return d["choice"]
         except Exception:
-            return None, default
+            self.last_decision_id = None
+            return default
 
-    def report(self, decision_id, reward):
-        """Report how the value worked: one number, higher is better. Safe to call with decision_id None."""
-        if not decision_id:
-            return
+    def report(self, name, id, result, cost=None):
+        """What happened, in the decision's result type: "yes"/"no", an amount such as 29.00, or a number.
+        For money with a cost: what the customer paid (cost here overrides the setup cost for this sale).
+        Send 0 or "no" when nothing happened (no sale). Never raises."""
+        body = {"name": name, "id": str(id), "result": result}
+        if cost is not None:
+            body["cost"] = cost
         try:
-            requests.post(f"{self.base}/v1/outcome", headers=self.h,
-                          json={"decision_id": decision_id, "reward": float(reward)}, timeout=2)
+            requests.post(f"{self.base}/v1/outcome", headers=self.h, timeout=2, json=body)
+        except Exception:
+            pass
+
+    def cancel(self, name, id):
+        """The decision was never used (the shopper left first): don't count its silence as "no"."""
+        try:
+            requests.post(f"{self.base}/v1/cancel", headers=self.h, timeout=2, json={"name": name, "id": str(id)})
         except Exception:
             pass
