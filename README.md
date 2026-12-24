@@ -4,10 +4,10 @@
 for any decision you make again and again: a price, a discount, a timeout, a fraud threshold, an LLM temperature,
 which model or prompt to use. Ask for a value, use it, report how it went. The next value is better informed.
 
-- Website and docs: https://tunedial-production.up.railway.app/
+- Website: https://tunedial.gitlab.io/
 - Try every call in the browser: https://tunedial-production.up.railway.app/docs
 - Guide for AI agents: https://tunedial-production.up.railway.app/llms.txt
-- Security, data and reliability: https://tunedial-production.up.railway.app/trust
+- Security, data and reliability: https://tunedial.gitlab.io/trust
 - Remote MCP server: `https://tunedial-production.up.railway.app/mcp/`
 
 This repository holds small clients, examples and MCP setups. The service itself is hosted; there is nothing to run.
@@ -63,7 +63,7 @@ waits on it.
 - **Feature flags (LaunchDarkly, Unleash):** deliver a value you chose. tunedial finds the value.
 - **Optuna, Ray Tune:** tune across reruns of a function. tunedial tunes from live results, which arrive late and in any order.
 
-More: https://tunedial-production.up.railway.app/blog/tune-values-as-data-arrives
+More: https://tunedial.gitlab.io/blog/tune-values-as-data-arrives
 
 ## Price
 
