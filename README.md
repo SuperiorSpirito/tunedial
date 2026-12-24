@@ -41,8 +41,8 @@ curl -s -X POST $BASE/v1/outcome -H "X-API-Key: $KEY" -H "Content-Type: applicat
   -d '{"decision_id": "dec_...", "reward": 1.0}'
 ```
 
-No setup at all: `POST /v1/decide` with `{"preset": "timeout_s"}` (also `retry_delay_s`, `poll_interval_s`,
-`llm_temperature`, `max_tokens`, `retrieval_top_k`, `batch_size`, `discount_pct`).
+No setup at all: `POST /v1/decide` with `{"preset": "discount_pct"}` (also `llm_temperature`, `max_tokens`,
+`retrieval_top_k`, `batch_size`, `timeout_s`, `retry_delay_s`, `poll_interval_s`).
 
 ## Clients
 
