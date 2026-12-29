@@ -1,8 +1,10 @@
 # tunedial
 
-**Tune values as data arrives.** tunedial is a hosted API and MCP server that learns the best value or option for a
-decision you make again and again: a discount, a price, a cancellation offer, which AI model answers a question, a
-timeout. Ask what to use, use it, send feedback on what happened. The next answer is better informed.
+**How much discount should you offer when a customer cancels?** tunedial picks the discount, sees who stays, and learns which
+one keeps you the most money. It works for subscriptions on Stripe, inside your own cancel page.
+
+The same hosted API and MCP server works for other choices you make again and again: a price, a checkout discount, which AI
+model answers a question. Ask what to use, use it, send feedback on what happened. The next answer is better informed.
 
 - Website: https://tunedial.gitlab.io/
 - Try every call in the browser: https://tunedial-production.up.railway.app/docs
@@ -13,7 +15,35 @@ timeout. Ask what to use, use it, send feedback on what happened. The next answe
 
 This repository holds small clients, examples and MCP setups. The service itself is hosted; there is nothing to run.
 
-## Two calls
+## Cancellation offers for Stripe
+
+[`examples/stripe_cancel_offer.py`](examples/stripe_cancel_offer.py) is one file with everything your cancel page needs:
+
+```python
+from stripe_cancel_offer import offer, accept, cancel
+
+pct = offer(subscription_id)     # "It costs too much": show this discount, for example 30. None: no offer
+accept(subscription_id)          # they stay: it comes off their next three bills
+cancel(subscription_id)          # they leave anyway
+```
+
+Once a day, `python stripe_cancel_offer.py report` tells tunedial who stayed and what they pay. Try it in a Stripe sandbox
+first. The demo plays one customer who stays and one who leaves:
+
+```bash
+pip install stripe requests
+export STRIPE_KEY=sk_test_... TUNEDIAL_KEY=td_...     # free key: https://tunedial-production.up.railway.app/start
+python stripe_cancel_offer.py demo
+```
+
+It is for plans billed every month, and each customer gets one offer. It has been run with Stripe's Python library against a
+stand-in for Stripe, not yet against a real account. tunedial learns only from your own customers: with well under 100 price
+cancellations a month, a fixed 30% or 40% is the better choice.
+
+- [How much discount to offer when a customer cancels](https://tunedial.gitlab.io/blog/stripe-cancellation-offer-how-much-discount)
+- [tunedial next to Churnkey's Adaptive Offers](https://tunedial.gitlab.io/blog/churnkey-adaptive-offers-alternative)
+
+## Two calls, from any language
 
 ```bash
 BASE=https://tunedial-production.up.railway.app
@@ -73,7 +103,13 @@ waits on it.
 
 ## Examples
 
+- [`examples/stripe_cancel_offer.py`](examples/stripe_cancel_offer.py): the discount for Stripe customers who cancel, with a
+  demo for a Stripe sandbox
+- [`examples/stripe_cancel_page.py`](examples/stripe_cancel_page.py): a simple cancel page to go with it, in Flask
 - [`examples/checkout_discount.py`](examples/checkout_discount.py): the discount for each cart, aiming for profit
+- [`examples/n8n_cancel_offer.json`](examples/n8n_cancel_offer.json): an n8n workflow that picks the discount for Stripe
+  customers who cancel ([setup and limits](https://tunedial.gitlab.io/blog/n8n-stripe-cancellation-discount-workflow)).
+  Tested with stand-ins for Stripe, so try it in a Stripe sandbox first
 - [`examples/pick_model.py`](examples/pick_model.py): the cheapest AI model that still does the job
 - [`examples/mcp_claude_desktop.json`](examples/mcp_claude_desktop.json), [`examples/mcp_cursor.json`](examples/mcp_cursor.json): MCP setups
 
