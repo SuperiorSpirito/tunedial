@@ -40,8 +40,9 @@ It is for plans billed every month, and each customer gets one offer. It has bee
 stand-in for Stripe, not yet against a real account. tunedial learns only from your own customers: with well under 100 price
 cancellations a month, a fixed 30% or 40% is the better choice.
 
+- [Three ways to add a discount to Stripe's cancel flow](https://tunedial.gitlab.io/blog/stripe-cancel-flow-discount)
 - [How much discount to offer when a customer cancels](https://tunedial.gitlab.io/blog/stripe-cancellation-offer-how-much-discount)
-- [tunedial next to Churnkey's Adaptive Offers](https://tunedial.gitlab.io/blog/churnkey-adaptive-offers-alternative)
+- [Seven Churnkey alternatives by price](https://tunedial.gitlab.io/blog/churnkey-adaptive-offers-alternative)
 
 ## Two calls, from any language
 
@@ -106,6 +107,7 @@ waits on it.
 - [`examples/stripe_cancel_offer.py`](examples/stripe_cancel_offer.py): the discount for Stripe customers who cancel, with a
   demo for a Stripe sandbox
 - [`examples/stripe_cancel_page.py`](examples/stripe_cancel_page.py): a simple cancel page to go with it, in Flask
+- [How to run these two files, step by step](https://tunedial.gitlab.io/blog/stripe-cancel-flow-discount)
 - [`examples/checkout_discount.py`](examples/checkout_discount.py): the discount for each cart, aiming for profit
 - [`examples/n8n_cancel_offer.json`](examples/n8n_cancel_offer.json): an n8n workflow that picks the discount for Stripe
   customers who cancel ([setup and limits](https://tunedial.gitlab.io/blog/n8n-stripe-cancellation-discount-workflow)).
@@ -122,8 +124,9 @@ More: https://tunedial.gitlab.io/blog/tune-values-as-data-arrives
 
 ## Price
 
-2,000 decisions free within 30 days (no signup), then $29 a month on RapidAPI for up to 100,000 decisions. Send your
-trial key once as `?trial_key=` on a RapidAPI call and everything it learned moves to the subscription.
+2,000 decisions free within 30 days (no signup), then $29 a month on RapidAPI for up to 100,000 decisions. After
+you subscribe, [connect the subscription to your key](https://tunedial-production.up.railway.app/upgrade): the key, your code and
+everything it learned stay as they are.
 
 ## License
 
